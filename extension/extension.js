@@ -82,7 +82,9 @@ class CursorHider {
                 actor.set_cursor_type(Clutter.CursorType.NONE);
             return;
         }
-        this._tracker = global.backend.get_cursor_tracker();
+        // GNOME 47 moved the cursor tracker from the display to the backend.
+        this._tracker = global.backend.get_cursor_tracker?.() ??
+            Meta.CursorTracker.get_for_display(global.display);
     }
 
     set hidden(hidden) {
