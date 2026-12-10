@@ -27,7 +27,7 @@ import {Arm} from './lib/arm.js';
 import {Effects} from './lib/effects.js';
 import {Ink} from './lib/ink.js';
 import {Toolbar} from './lib/toolbar.js';
-import {CLICK_EFFECTS, INK_CHOICES, LASER, SHAPES, loadHands} from './lib/hands.js';
+import {CLICK_EFFECTS, INK_CHOICES, LASER, SHAPES, loadAllHands} from './lib/hands.js';
 
 const IDLE_AFTER_US = 500 * 1000;
 const IDLE_POLL_MS = 50;
@@ -125,7 +125,7 @@ class Controller {
         this._onActiveChanged = onActiveChanged;
         this._settings = extension.getSettings();
         const assetsDir = GLib.build_filenamev([extension.path, 'assets']);
-        this.hands = loadHands(extension.path);
+        this.hands = loadAllHands(extension.path);
         this._handsById = new Map(this.hands.map(h => [h.id, h]));
 
         this.active = false;
@@ -658,6 +658,11 @@ class TinyHandIndicator extends PanelMenu.Button {
         this.menu.addMenuItem(this._soundItem);
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this.menu.addAction('Add hand…', () => {
+            // The settings window opens Add hand when it sees this.
+            extension.getSettings().set_boolean('add-hand-request', true);
+            extension.openPreferences();
+        });
         this.menu.addAction('Settings', () => extension.openPreferences());
         this.menu.addAction('Quit TinyHand', () => {
             Main.notify('TinyHand is off', 'Turn it back on in the Extensions app.');
@@ -703,12 +708,31 @@ class TinyHandIndicator extends PanelMenu.Button {
 
 export default class TinyHandExtension extends Extension {
     enable() {
+        this._build();
+        // The settings window bumps this after adding or removing a hand.
+        this._settings = this.getSettings();
+        this._handsId = this._settings.connect('changed::user-hands-serial', () => {
+            const wasActive = this._controller.active;
+            this._teardown();
+            this._build();
+            if (wasActive)
+                this._controller.activate();
+        });
+    }
+
+    disable() {
+        this._settings?.disconnect(this._handsId);
+        this._settings = null;
+        this._teardown();
+    }
+
+    _build() {
         this._controller = new Controller(this, () => this._indicator?.sync());
         this._indicator = new Indicator(this, this._controller);
         Main.panel.addToStatusArea(this.uuid, this._indicator);
     }
 
-    disable() {
+    _teardown() {
         this._controller?.destroy();
         this._controller = null;
         this._indicator?.destroy();

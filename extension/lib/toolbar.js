@@ -2,10 +2,9 @@
 import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
 import St from 'gi://St';
 
-import {INK_CHOICES, LASER, RED, SHAPES} from './hands.js';
+import {INK_CHOICES, LASER, RED, SHAPES, handImagePath} from './hands.js';
 import {traceStroke} from './ink.js';
 
 const BOTTOM_MARGIN = 24;
@@ -161,7 +160,8 @@ export class Toolbar {
         if (id === LASER.id) {
             icon = dot(RED);
         } else {
-            const file = Gio.File.new_for_path(GLib.build_filenamev([this._dir, 'hands', `${id}_thumb.png`]));
+            const hand = this._hands.find(h => h.id === id);
+            const file = Gio.File.new_for_path(handImagePath(this._dir, hand, 'thumb'));
             icon = new St.Icon({gicon: new Gio.FileIcon({file}), icon_size: 32});
         }
         const button = this._button(icon, () => {

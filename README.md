@@ -25,8 +25,7 @@ Then log out and back in (on Wayland, GNOME only loads new extensions at login).
 A hand icon appears in the top bar.
 
 The script downloads the latest release, installs it for your user only (no
-sudo) and turns it on. Run the same command again to update. To read the script
-before running it:
+sudo) and turns it on. To read the script before running it:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/CredibleThought/tinyhand-linux/main/install.sh -o install.sh
@@ -34,7 +33,39 @@ less install.sh
 bash install.sh
 ```
 
-To remove TinyHand and its saved settings:
+### Install the Extensions app (recommended)
+
+Ubuntu doesn't include GNOME's **Extensions** app, which lets you turn
+extensions on and off and open their settings. TinyHand works without it (its
+settings are also in its top-bar menu), but it's handy to have:
+
+```bash
+sudo apt install gnome-shell-extension-prefs
+```
+
+Open it from the app grid by searching for **Extensions**. TinyHand is under
+*Manually Installed*; the gear button opens its settings.
+
+### Upgrade
+
+Run the install command again. It replaces the old version with the latest
+release and keeps your settings and the hands you added:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/CredibleThought/tinyhand-linux/main/install.sh | bash
+```
+
+Then log out and back in. GNOME keeps running the old version until you do,
+because it only loads extension code at login. To check which version is
+running, open TinyHand's settings from the Extensions app, or run:
+
+```bash
+gnome-extensions info tinyhand@tinyhand-linux
+```
+
+### Uninstall
+
+To remove TinyHand, its saved settings and the hands you added:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/CredibleThought/tinyhand-linux/main/uninstall.sh | bash
@@ -56,8 +87,9 @@ curl -fsSL https://raw.githubusercontent.com/CredibleThought/tinyhand-linux/main
    gnome-extensions enable tinyhand@tinyhand-linux
    ```
 
-   Or switch it on in the Extensions app (`sudo apt install gnome-shell-extension-prefs`
-   if you don't have it).
+   Or switch it on in the Extensions app (see above to install it).
+
+To upgrade by hand, download the new zip and repeat steps 2 and 3.
 
 To build and install from source instead, see [Development](#development).
 
@@ -66,7 +98,7 @@ To build and install from source instead, see [Development](#development).
 | | |
 |---|---|
 | Click the top-bar icon, or **Ctrl+Alt+H** | Turn the pointer on or off |
-| Right-click the top-bar icon | Menu: pick a hand, mute, clear, settings |
+| Right-click the top-bar icon | Menu: pick a hand, mute, clear, add a hand, settings |
 | Click | Tap (nothing underneath gets clicked) |
 | Hold and drag | Draw the current shape: ellipse, rectangle, arrow or freehand pen |
 | Hold **Shift** while dragging | Circle, square, or an arrow snapped to 45° |
@@ -77,12 +109,48 @@ To build and install from source instead, see [Development](#development).
 | Top-bar menu › **Quit TinyHand** | Turn the extension off and remove its icon (turn it back on in the Extensions app, or with `make enable`) |
 
 While the pointer is on, move to the bottom of the screen to show the toolbar.
-It has your pinned hands, a grid of all 36 hands and the laser dot, the shape
+It has your pinned hands, a grid of all 37 hands (plus any you added) and the laser dot, the shape
 to draw, ink colour, sound and exit. The top bar stays clickable.
 
 Settings (size, shadow, shape, fade time, ink colour, double-click effect, tap sound,
 click-through key)
-are in the Extensions app, or from the top-bar menu.
+are in the Extensions app, or from the top-bar menu (**Settings**). You can
+also open them with `gnome-extensions prefs tinyhand@tinyhand-linux`.
+
+## Add your own hands
+
+You can turn any picture of a hand holding a stick into a TinyHand pointer. The
+easiest way is to have ChatGPT or Gemini restyle the built-in hand:
+
+1. Right-click the top-bar icon and choose **Add hand…**, or click **Add hand…**
+   next to *Your own hands* in Settings. The window shows a sample hand.
+2. Click **Copy sample hand** and paste it into a new ChatGPT or Gemini chat.
+   (**Save sample…** saves it as a file instead, if you prefer to attach it.)
+3. Click **Copy prompt**, paste it into the same message, and replace the part in
+   square brackets with the hand you want, for example "a golden robot hand" or
+   "a furry cat paw".
+4. Save the picture it makes, then click **Choose picture…** in TinyHand and pick it.
+5. Check the red circle sits on the fingertip and the dashed line where the hand
+   meets the stick. Click or drag in the picture to move the fingertip if needed.
+6. Give the hand a name, change the ink colour if you like, and click **Add hand**.
+
+The prompt is:
+
+> Redraw the hand in this image as [describe your hand]. Keep exactly the same
+> pose, size and position: the index finger points straight up near the top of
+> the image, and the hand grips the top of a straight vertical stick that runs
+> down to the bottom edge. Keep the stick plain and thin. Use a plain pure white
+> background with no shadow, floor, text or border. Same 2:3 portrait image size.
+
+Your own pictures work too, as long as one finger points up near the top, a
+straight stick runs down from the hand, and the background is white or
+transparent. TinyHand removes a white background, finds the fingertip and wrist,
+and warns you if something looks wrong.
+
+Your hands appear in the toolbar's hand tray and the menus after the built-in
+ones. To delete one, choose it as the current hand and click **Remove** in
+Settings. They are saved in `~/.local/share/tinyhand/hands`. The uninstall
+script deletes them too.
 
 ## Differences from the macOS app
 
@@ -96,7 +164,10 @@ are in the Extensions app, or from the top-bar menu.
   *Settings › Sound › Alert Sound*.
 - **Shortcuts** can only be changed with `gsettings` for now. The command is
   shown in the extension's settings.
-- Not ported yet: custom hand images, the welcome window, launch at login (not
+- **Adding your own hands** is done in the settings window, from a picture
+  (the macOS app does the same thing differently). There are no command-line
+  options for it.
+- Not ported yet: the welcome window, launch at login (not
   needed: extensions start with the session) and self-update.
 
 ## Testing safely
@@ -123,6 +194,10 @@ journalctl -f -o cat /usr/bin/gnome-shell
 - `extension/lib/ink.js` — drawing and fading
 - `extension/lib/toolbar.js` — the bottom toolbar and its trays
 - `extension/prefs.js` — settings window
+- `extension/lib/addHand.js` — the Add hand window
+- `extension/lib/importer.js` — turns a picture into a hand: removes a white
+  background, measures the fingertip, wrist and stick, and saves the pieces
+  (the same method as `tools/`)
 - `tools/prepare-assets.py` — builds `extension/assets` from an upstream
   TinyHand checkout: slices each hand into hand and rod images, measures the
   geometry into `hands.json` and makes toolbar thumbnails

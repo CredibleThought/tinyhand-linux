@@ -6,11 +6,10 @@
 // rotation sign flips.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import {RED} from './hands.js';
+import {RED, handImagePath} from './hands.js';
 
 const MIN_ROD_FRAC = 0.05;
 const GRIP_LEAN_FRAC = 0.30;
@@ -106,7 +105,7 @@ export class Arm {
         this._pose = '';
         this._laserR = -1;
         if (hand) {
-            const path = name => GLib.build_filenamev([this._dir, 'hands', `${hand.id}_${name}.png`]);
+            const path = name => handImagePath(this._dir, hand, name);
             this._rodImage = new ImageActor(path('rod'));
             this._handImage = new ImageActor(path('hand'));
             this._group.add_child(this._rodImage.actor);

@@ -32,6 +32,7 @@ main() {
         remove_from_list enabled-extensions "$uuid"
         remove_from_list disabled-extensions "$uuid"
         command -v dconf >/dev/null && dconf reset -f /org/gnome/shell/extensions/tinyhand/
+        rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/tinyhand"
         say "TinyHand is removed."
         echo "If the hand icon is still in the top bar, log out and back in."
         return
@@ -73,6 +74,10 @@ main() {
 
     say "TinyHand is installed."
     echo "Log out and back in, then click the hand in the top bar or press Ctrl+Alt+H."
+    echo "If you are upgrading, the new version also starts after you log back in."
+    if command -v apt >/dev/null && ! dpkg -s gnome-shell-extension-prefs >/dev/null 2>&1; then
+        echo "Optional: install GNOME's Extensions app with: sudo apt install gnome-shell-extension-prefs"
+    fi
 }
 
 # Prints a gsettings string list one item per line.

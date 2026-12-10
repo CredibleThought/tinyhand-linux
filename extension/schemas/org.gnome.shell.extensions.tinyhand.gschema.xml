@@ -63,6 +63,14 @@
       <default>['Escape']</default>
       <summary>Clear everything and turn the pointer off (only bound while the pointer is on)</summary>
     </key>
+    <key name="user-hands-serial" type="i">
+      <default>0</default>
+      <summary>Bumped by the settings window when a hand is added or removed, so the shell reloads them</summary>
+    </key>
+    <key name="add-hand-request" type="b">
+      <default>false</default>
+      <summary>Set by the top-bar menu to ask the settings window to open Add hand</summary>
+    </key>
     <key name="hint-shown" type="b">
       <default>false</default>
       <summary>Whether the first-run hint was shown</summary>

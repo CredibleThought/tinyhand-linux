@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remove TinyHand for GNOME and its saved settings.
+# Remove TinyHand for GNOME, its saved settings and the hands you added.
 #
 #   curl -fsSL https://raw.githubusercontent.com/CredibleThought/tinyhand-linux/main/uninstall.sh | bash
 #
@@ -23,6 +23,9 @@ main() {
     fi
     # In case the shell was not running to do it.
     rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$uuid"
+
+    # Hands added with Add hand.
+    rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/tinyhand"
 
     remove_from_list enabled-extensions "$uuid"
     remove_from_list disabled-extensions "$uuid"
